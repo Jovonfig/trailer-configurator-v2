@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Configurator admin: change password</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<style>
+  :root { --ui:"Inter","Segoe UI",Roboto,Helvetica,Arial,sans-serif; --acc:#1d5fb4; --ink:#1d2733; --muted:#5d6b7b; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; }
+  body { font-family:var(--ui); background:#e9edf2; color:var(--ink); display:flex; flex-direction:column; min-height:100vh; }
+  header { background:#0f1d2e; color:#fff; padding:16px 22px; }
+  header h1 { font-size:21px; margin:0; font-weight:700; }
+  header .sub { font-size:12px; color:#9fb2c8; margin-top:4px; }
+  main { flex:1; display:flex; align-items:flex-start; justify-content:center; padding:28px 16px 40px; }
+  .card { background:#fff; border-radius:10px; box-shadow:0 1px 3px rgba(0,0,0,.12); width:100%; max-width:520px; padding:22px 20px 20px; }
+  .card h2 { margin:0 0 6px; font-size:15px; letter-spacing:.4px; text-transform:uppercase; color:#2b3a4b; }
+  .hint { margin:0 0 14px; font-size:13px; color:var(--muted); line-height:1.45; }
+  ol.hint { padding-left:20px; }
+  fieldset { border:1px solid #d6dde5; border-radius:8px; padding:12px 12px 4px; margin:0 0 14px; }
+  legend { font-weight:700; font-size:13px; color:#2b3a4b; padding:0 6px; }
+  label { display:block; font-weight:600; font-size:13px; color:#3b4a5b; margin-bottom:6px; }
+  .row { display:flex; gap:8px; align-items:stretch; margin-bottom:12px; }
+  .row input { flex:1; font:16px var(--ui); padding:10px 12px; border:1px solid #c3ccd6; border-radius:8px; background:#f8fafc; color:var(--ink); min-height:48px; width:100%; min-width:0; }
+  .row input:focus { outline:2px solid var(--acc); outline-offset:1px; border-color:var(--acc); }
+  .row button { font:600 13px var(--ui); padding:0 12px; border:1px solid #c3ccd6; border-radius:8px; background:#f1f4f7; color:#1d2733; cursor:pointer; min-height:48px; min-width:72px; }
+  #ar-save { width:100%; font:700 15px var(--ui); padding:12px; border:0; border-radius:8px; background:#0f1d2e; color:#fff; cursor:pointer; min-height:48px; }
+  #ar-save:disabled { opacity:.65; cursor:wait; }
+  #ar-err { margin:12px 0 0; font-size:13px; color:#c62828; }
+  #ar-ok { margin:12px 0 0; font-size:13px; color:#1b5e20; line-height:1.45; }
+  #ar-status { margin:10px 0 0; font-size:12px; color:var(--muted); }
+  [hidden] { display:none !important; }
+  a { color:var(--acc); }
+  footer { text-align:center; font-size:11px; opacity:.6; padding:10px 8px 14px; }
+  noscript { display:block; margin:12px 16px; color:#c62828; text-align:center; }
+  @media (max-width:640px) {
+    header { padding:12px 14px; } header h1 { font-size:18px; }
+    main { padding:16px 10px 28px; } .card { padding:18px 14px 16px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Configurator admin</h1>
+  <div class="sub">Change the password that opens the configurator</div>
+</header>
+<noscript>This page needs JavaScript.</noscript>
+<main>
+  <div class="card">
+    <h2>Change password</h2>
+    <p class="hint">Saving replaces the site password for everyone. Every shared configurator link will ask for the new password once the site updates (usually 1&ndash;3 minutes). Nothing you type here is stored or sent anywhere except GitHub.</p>
+    <form id="ar-form" autocomplete="off">
+      <fieldset>
+        <legend>1. GitHub access</legend>
+        <label for="ar-token">GitHub token (fine-grained, Contents: read and write on trailer-configurator-v2 only)</label>
+        <div class="row">
+          <input id="ar-token" type="password" autocomplete="off" spellcheck="false" required>
+          <button type="button" class="tog" data-for="ar-token" aria-pressed="false">Show</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>2. Current password</legend>
+        <label for="ar-current">Current site password</label>
+        <div class="row">
+          <input id="ar-current" type="password" autocomplete="current-password" required>
+          <button type="button" class="tog" data-for="ar-current" aria-pressed="false">Show</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>3. New password</legend>
+        <label for="ar-new">New password (at least 10 characters)</label>
+        <div class="row">
+          <input id="ar-new" type="password" autocomplete="new-password" required>
+          <button type="button" class="tog" data-for="ar-new" aria-pressed="false">Show</button>
+        </div>
+        <label for="ar-confirm">Confirm new password</label>
+        <div class="row">
+          <input id="ar-confirm" type="password" autocomplete="new-password" required>
+          <button type="button" class="tog" data-for="ar-confirm" aria-pressed="false">Show</button>
+        </div>
+      </fieldset>
+      <button type="submit" id="ar-save">Save new password</button>
+      <p id="ar-err" role="alert" hidden></p>
+      <p id="ar-ok" role="status" hidden></p>
+      <p id="ar-status" aria-live="polite" hidden></p>
+    </form>
+    <h2 style="margin-top:22px">Getting a token</h2>
+    <ol class="hint">
+      <li>Sign in to GitHub as the account that owns the site repo and open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">new fine-grained token</a>.</li>
+      <li>Expiration: 1 day. Repository access: <b>Only select repositories</b> &rarr; trailer-configurator-v2.</li>
+      <li>Repository permissions &rarr; <b>Contents: Read and write</b>. Leave everything else at No access.</li>
+      <li>Generate, paste it above, and delete the token on GitHub when you are done.</li>
+    </ol>
+    <p class="hint"><a href="../">Open the configurator</a></p>
+  </div>
+</main>
+<footer class="copyright-note">&copy; 2026 Jevin Gentry. All rights reserved.</footer>
+<script>
+"use strict";
+const API = "https://api.github.com";
+const OWNER = "Jovonfig", REPO = "trailer-configurator-v2", BRANCH = "main", FILE = "index.html";
+const PAYLOAD_RE = /const PAYLOAD = (\{[^\n]*?\});/;
+const MIN_ITER = 600000, MIN_LEN = 10, FAIL_MS = 600;
+
+function $(id){ return document.getElementById(id); }
+function b64ToBytes(s){ const bin = atob(String(s).replace(/\s+/g, "")); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+function bytesToB64(buf){ const u = new Uint8Array(buf); let s = ""; const C = 0x8000; for (let i = 0; i < u.length; i += C) s += String.fromCharCode.apply(null, u.subarray(i, i + C)); return btoa(s); }
+function delay(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function say(id, msg){ const el = $(id); el.textContent = msg || ""; el.hidden = !msg; }
+function busy(on, label){ const b = $("ar-save"); b.disabled = !!on; b.textContent = on ? (label || "Working…") : "Save new password"; }
+function clearSecrets(){ ["ar-token","ar-current","ar-new","ar-confirm"].forEach(function(id){ $(id).value = ""; }); }
+function ghHeaders(token, extra){ return Object.assign({ "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" }, extra || {}); }
+
+async function deriveKey(pw, salt, iter, usage){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name:"PBKDF2", salt:salt, iterations:iter, hash:"SHA-256" }, base, { name:"AES-GCM", length:256 }, false, [usage]);
+}
+async function decryptPayload(p, pw){
+  const key = await deriveKey(pw, b64ToBytes(p.salt), p.iter, "decrypt");
+  return new Uint8Array(await crypto.subtle.decrypt({ name:"AES-GCM", iv:b64ToBytes(p.iv) }, key, b64ToBytes(p.ct)));
+}
+async function encryptPayload(plain, pw, iter){
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveKey(pw, salt, iter, "encrypt");
+  const ct = await crypto.subtle.encrypt({ name:"AES-GCM", iv:iv }, key, plain);
+  return { v:1, iter:iter, salt:bytesToB64(salt), iv:bytesToB64(iv), ct:bytesToB64(ct) };
+}
+class UserError extends Error {}
+
+async function readLive(token){
+  const url = API + "/repos/" + OWNER + "/" + REPO + "/contents/" + FILE + "?ref=" + BRANCH;
+  let r;
+  try { r = await fetch(url, { headers: ghHeaders(token), cache: "no-store" }); }
+  catch (e) { throw new UserError("Could not reach GitHub. Check your connection and try again."); }
+  if (r.status === 401) throw new UserError("GitHub did not accept that token. Check it and try again.");
+  if (r.status === 403 || r.status === 404) throw new UserError("That token cannot read the site repo. Give it access to trailer-configurator-v2.");
+  if (!r.ok) throw new UserError("GitHub returned an error (" + r.status + "). Nothing was changed.");
+  const meta = await r.json();
+  let html;
+  if (meta.encoding === "base64" && meta.content) html = new TextDecoder().decode(b64ToBytes(meta.content));
+  else {
+    const raw = await fetch(url, { headers: ghHeaders(token, { "Accept": "application/vnd.github.raw" }), cache: "no-store" });
+    if (!raw.ok) throw new UserError("GitHub returned an error (" + raw.status + "). Nothing was changed.");
+    html = await raw.text();
+  }
+  return { sha: meta.sha, html: html };
+}
+async function writeLive(token, html, sha){
+  const body = { message: "Change configurator access password (admin page)", content: bytesToB64(new TextEncoder().encode(html)), sha: sha, branch: BRANCH };
+  let r;
+  try { r = await fetch(API + "/repos/" + OWNER + "/" + REPO + "/contents/" + FILE, { method: "PUT", headers: ghHeaders(token, { "Content-Type": "application/json" }), body: JSON.stringify(body) }); }
+  catch (e) { throw new UserError("Could not reach GitHub to save. The password was NOT changed."); }
+  if (r.status === 409 || r.status === 422) throw new UserError("The site changed while you were working. Reload this page and try again. The password was NOT changed.");
+  if (r.status === 401 || r.status === 403 || r.status === 404) throw new UserError("That token cannot write to the site repo. It needs Contents: Read and write on trailer-configurator-v2. The password was NOT changed.");
+  if (!r.ok) throw new UserError("GitHub returned an error (" + r.status + "). The password was NOT changed.");
+  const out = await r.json();
+  return (out && out.commit && out.commit.sha) || "";
+}
+async function watchLive(salt){
+  const st = $("ar-status");
+  for (let i = 0; i < 36; i++){
+    try {
+      const r = await fetch("../" + FILE + "?v=" + Date.now(), { cache: "no-store" });
+      const m = r.ok ? PAYLOAD_RE.exec(await r.text()) : null;
+      if (m && JSON.parse(m[1]).salt === salt){ say("ar-status", "Live now: the site asks for the new password."); return true; }
+    } catch (e) {}
+    say("ar-status", "Waiting for the site to update… (" + (i * 10) + "s)");
+    await delay(10000);
+  }
+  say("ar-status", "Saved on GitHub. The site has not picked it up yet; check again in a few minutes.");
+  return false;
+}
+
+async function save(){
+  say("ar-err", ""); say("ar-ok", ""); say("ar-status", "");
+  const token = $("ar-token").value.trim();
+  const cur = $("ar-current").value, nw = $("ar-new").value, cf = $("ar-confirm").value;
+  if (!token) throw new UserError("Paste a GitHub token.");
+  if (!cur) throw new UserError("Enter the current password.");
+  if (nw.length < MIN_LEN) throw new UserError("The new password must be at least " + MIN_LEN + " characters.");
+  if (nw !== cf) throw new UserError("The new password and the confirmation do not match.");
+  if (nw === cur) throw new UserError("The new password must be different from the current one.");
+  busy(true, "Checking current password…");
+  const live = await readLive(token);
+  const m = PAYLOAD_RE.exec(live.html);
+  if (!m) throw new UserError("The live page is not in the expected format. Nothing was changed.");
+  const old = JSON.parse(m[1]);
+  let plain;
+  try { plain = await decryptPayload(old, cur); }
+  catch (e) { await delay(FAIL_MS); throw new UserError("Current password is incorrect. Nothing was changed."); }
+  busy(true, "Encrypting with the new password…");
+  const iter = Math.max(MIN_ITER, old.iter | 0);
+  // Only the encrypted payload changes; the page around it and the decrypted configurator stay byte-for-byte the same.
+  const fresh = await encryptPayload(plain, nw, iter);
+  const html = live.html.replace(PAYLOAD_RE, function(){ return "const PAYLOAD = " + JSON.stringify(fresh) + ";"; });
+  const check = await decryptPayload(JSON.parse(PAYLOAD_RE.exec(html)[1]), nw);
+  if (check.length !== plain.length) throw new UserError("Self-check failed. Nothing was changed.");
+  busy(true, "Saving to GitHub…");
+  const commit = await writeLive(token, html, live.sha);
+  clearSecrets();
+  say("ar-ok", "Saved. The new password is set" + (commit ? " (commit " + commit.slice(0, 7) + ")" : "") + ". The old password stops working once the site updates, and devices that chose \u201cRemember\u201d will be asked again. Delete the GitHub token now if you are done.");
+  watchLive(fresh.salt);
+}
+
+document.querySelectorAll(".tog").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    const inp = $(btn.getAttribute("data-for"));
+    const show = inp.type === "password";
+    inp.type = show ? "text" : "password";
+    btn.setAttribute("aria-pressed", show ? "true" : "false");
+    btn.textContent = show ? "Hide" : "Show";
+  });
+});
+$("ar-form").addEventListener("submit", async function(e){
+  e.preventDefault();
+  if (!window.crypto || !crypto.subtle){ say("ar-err", "This page needs a current browser."); return; }
+  try { await save(); }
+  catch (err) { say("ar-err", err instanceof UserError ? err.message : "Something went wrong. Nothing was changed."); }
+  finally { busy(false); }
+});
+</script>
+</body>
+</html>
