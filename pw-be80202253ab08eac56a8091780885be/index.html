@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Configurator admin: change password</title>
+<title>Change site password</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <style>
@@ -42,14 +42,14 @@
 </head>
 <body>
 <header>
-  <h1>Configurator admin</h1>
-  <div class="sub">Change the password that opens the configurator</div>
+  <h1>Change site password</h1>
+  <div class="sub">Set the main password that opens the configurator</div>
 </header>
 <noscript>This page needs JavaScript.</noscript>
 <main>
   <div class="card">
-    <h2>Change password</h2>
-    <p class="hint">Saving replaces the site password for everyone. Every shared configurator link will ask for the new password once the site updates (usually 1&ndash;3 minutes). Nothing you type here is stored or sent anywhere except GitHub.</p>
+    <h2>Change site password</h2>
+    <p class="hint">Saving replaces the main site password for everyone. Every shared configurator link will ask for the new password once the site updates (usually 1&ndash;3 minutes). Nothing you type here is stored or sent anywhere except GitHub.</p>
     <form id="ar-form" autocomplete="off">
       <fieldset>
         <legend>1. GitHub access</legend>
@@ -68,19 +68,19 @@
         </div>
       </fieldset>
       <fieldset>
-        <legend>3. New password</legend>
-        <label for="ar-new">New password (at least 10 characters)</label>
+        <legend>3. New site password</legend>
+        <label for="ar-new">New site password (at least 10 characters)</label>
         <div class="row">
           <input id="ar-new" type="password" autocomplete="new-password" required>
           <button type="button" class="tog" data-for="ar-new" aria-pressed="false">Show</button>
         </div>
-        <label for="ar-confirm">Confirm new password</label>
+        <label for="ar-confirm">Confirm new site password</label>
         <div class="row">
           <input id="ar-confirm" type="password" autocomplete="new-password" required>
           <button type="button" class="tog" data-for="ar-confirm" aria-pressed="false">Show</button>
         </div>
       </fieldset>
-      <button type="submit" id="ar-save">Save new password</button>
+      <button type="submit" id="ar-save">Change site password</button>
       <p id="ar-err" role="alert" hidden></p>
       <p id="ar-ok" role="status" hidden></p>
       <p id="ar-status" aria-live="polite" hidden></p>
@@ -108,7 +108,7 @@ function b64ToBytes(s){ const bin = atob(String(s).replace(/\s+/g, "")); const u
 function bytesToB64(buf){ const u = new Uint8Array(buf); let s = ""; const C = 0x8000; for (let i = 0; i < u.length; i += C) s += String.fromCharCode.apply(null, u.subarray(i, i + C)); return btoa(s); }
 function delay(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 function say(id, msg){ const el = $(id); el.textContent = msg || ""; el.hidden = !msg; }
-function busy(on, label){ const b = $("ar-save"); b.disabled = !!on; b.textContent = on ? (label || "Working…") : "Save new password"; }
+function busy(on, label){ const b = $("ar-save"); b.disabled = !!on; b.textContent = on ? (label || "Working…") : "Change site password"; }
 function clearSecrets(){ ["ar-token","ar-current","ar-new","ar-confirm"].forEach(function(id){ $(id).value = ""; }); }
 function ghHeaders(token, extra){ return Object.assign({ "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" }, extra || {}); }
 
@@ -148,7 +148,7 @@ async function readLive(token){
   return { sha: meta.sha, html: html };
 }
 async function writeLive(token, html, sha){
-  const body = { message: "Change configurator access password (admin page)", content: bytesToB64(new TextEncoder().encode(html)), sha: sha, branch: BRANCH };
+  const body = { message: "Change site password", content: bytesToB64(new TextEncoder().encode(html)), sha: sha, branch: BRANCH };
   let r;
   try { r = await fetch(API + "/repos/" + OWNER + "/" + REPO + "/contents/" + FILE, { method: "PUT", headers: ghHeaders(token, { "Content-Type": "application/json" }), body: JSON.stringify(body) }); }
   catch (e) { throw new UserError("Could not reach GitHub to save. The password was NOT changed."); }
@@ -200,7 +200,7 @@ async function save(){
   busy(true, "Saving to GitHub…");
   const commit = await writeLive(token, html, live.sha);
   clearSecrets();
-  say("ar-ok", "Saved. The new password is set" + (commit ? " (commit " + commit.slice(0, 7) + ")" : "") + ". The old password stops working once the site updates, and devices that chose \u201cRemember\u201d will be asked again. Delete the GitHub token now if you are done.");
+  say("ar-ok", "Saved. The new site password is set" + (commit ? " (commit " + commit.slice(0, 7) + ")" : "") + ". The old password stops working once the site updates, and devices that chose \u201cRemember\u201d will be asked again. Delete the GitHub token now if you are done.");
   watchLive(fresh.salt);
 }
 
